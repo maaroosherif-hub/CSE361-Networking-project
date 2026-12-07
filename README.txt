@@ -54,7 +54,9 @@ The script ends with PASS or FAIL:
 Each run creates  logs/<YYYYmmdd-HHMMSS>_seed<seed>/  containing:
   run_info.txt    Python version, OS, arguments, client skews
   server.csv      every packet the server sent/received (+ drops)
-  client1-4.csv   same for each client (+ sync results, armed commands)
+  client1-4.csv   same for each client (+ sync results, armed commands,
+                  executions, deadline misses, final STAT summary row)
+  client1-4_sync.csv  one row per completed clock-sync round (see below)
   summary.csv     one row per command: divergence, executed/dropped/missing
   baseline.pcap   packet capture (Linux/WSL only) - open in Wireshark,
                   filter: udp.port == 5005
@@ -62,8 +64,24 @@ Each run creates  logs/<YYYYmmdd-HHMMSS>_seed<seed>/  containing:
 CSV columns (server.csv, clientN.csv):
   time_us       protocol clock in microseconds (same clock as packet timestamps)
   wall_time_us  normal clock time, to match rows against the pcap
-  node, direction (SEND/RECV/DROP/SYNC/ARM), msg_type, seq, client_id,
-  peer, bytes, note
+  node, direction (SEND/RECV/DROP/SYNC/ARM/EXEC/STAT/SENDFAIL), msg_type, seq,
+  client_id, peer, bytes, note
+
+Extra columns in clientN.csv only (filled on ARM, EXEC and miss rows):
+  cmd_id, action_cmd
+  target_local_us   deadline on this client's own clock
+  exec_local_us     when it actually executed, on this client's clock
+  exec_true_us      the same moment on the shared unskewed clock
+  error_ms          exec_local - target_local (busy-wait precision)
+  offset_us         filtered clock offset used for this command
+  miss_reason       "late" (deadline already passed) or "no_offset"
+                    (arrived before the first sync). Duplicate EXECUTE_AT
+                    copies are logged as DROP "duplicate" and are never misses.
+
+clientN_sync.csv columns (one row per completed sync round):
+  round, time_us, rtt_us, raw_offset_us, filtered_offset_us, window_len,
+  sync_period_ms, true_offset_us (= -skew, so offset error =
+  filtered_offset_us - true_offset_us)
 
 summary.csv columns:
   divergence_true_ms  latest minus earliest execution, measured on the shared
@@ -101,12 +119,34 @@ Server flags:
   --log-dir logs
 
 Client flags:
-  --id N              client id, 1-4 (required)
+  --id N              client id, 1-255 (required; the server accepts 1..--clients)
   --skew-ms N         artificial clock error in ms (default 0)
   --server 127.0.0.1  server address
   --port 5005         server port
   --run-id NAME       log folder name (required, same as the server's)
   --log-dir logs
+  --offset-mode avg   avg: mean offset of the 4 lowest-RTT of the last 16
+                      sync samples (default); min: the single lowest-RTT
+                      sample (Phase 1 filter, kept for comparison)
+
+Client exit codes and error handling (each case tested by hand):
+  0    normal end (BYE received)
+  1    no HELLO_ACK after 5 tries, 500 ms apart
+  2    registered, then the server was silent for 10 s
+  3    the server rejected HELLO with ERROR
+  4    invalid command-line arguments
+  130  stopped with Ctrl-C
+
+  No server running         -> 5 HELLOs over ~2.5 s, then exit 1
+  Wrong port                -> same as no server: exit 1
+  Duplicate client id       -> server logs SEND ERROR "already registered",
+                               client exits 3; the first client keeps running
+  5th client (--id 5)       -> server logs SEND ERROR "out of range", exit 3
+  Server killed mid-run     -> client exits 2 after 10 s of silence
+  Corrupted packet          -> e.g.  echo garbage | nc -u 127.0.0.1 5005
+                               the server logs DROP MALFORMED and keeps running;
+                               a client logs DROP "malformed" and keeps running
+  Unresolvable --server     -> each send is logged as SENDFAIL, then exit 1
 
 
 6. UNIT TESTS
