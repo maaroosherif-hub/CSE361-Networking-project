@@ -20,27 +20,37 @@ class PacketLogger:
                    in Wireshark.
     """
 
-    def __init__(self, run_id: str, node: str, log_dir: str = "logs"):
+    def __init__(self, run_id: str, node: str, log_dir: str = "logs",
+                 extra_columns: tuple[str, ...] = ()):
+        """extra_columns: optional node-specific columns appended after COLUMNS
+        (the client uses them for execution times and miss reasons). A node that
+        passes none gets exactly the original COLUMNS."""
         self.node = node
+        self.extra_columns = list(extra_columns)
         self.dir = os.path.join(log_dir, run_id)
         os.makedirs(self.dir, exist_ok=True)   # safe when 5 processes create it at once
         self.path = os.path.join(self.dir, f"{node}.csv")
         # newline="" stops Windows from inserting blank lines between CSV rows
         self._file = open(self.path, "w", newline="", encoding="utf-8")
         self._writer = csv.writer(self._file)
-        self._writer.writerow(COLUMNS)
+        self._writer.writerow(COLUMNS + self.extra_columns)
         self._file.flush()
 
     def log(self, direction: str, msg_type, seq: int, client_id: int,
-            peer, nbytes: int, note: str = "") -> None:
+            peer, nbytes: int, note: str = "", **extra) -> None:
         """direction: "SEND", "RECV" or "DROP". msg_type: MsgType or a string.
-        peer: (ip, port) tuple from recvfrom/sendto, or a string."""
+        peer: (ip, port) tuple from recvfrom/sendto, or a string.
+        extra: values for the extra_columns given to the constructor (blank if omitted)."""
+        unknown = set(extra) - set(self.extra_columns)
+        if unknown:
+            raise ValueError(f"unknown log columns: {sorted(unknown)}")
         if isinstance(peer, tuple):
             peer = f"{peer[0]}:{peer[1]}"
         type_name = getattr(msg_type, "name", str(msg_type))
         self._writer.writerow([now_us(), time.time_ns() // 1000, self.node,
                                direction, type_name, seq, client_id, peer,
-                               nbytes, note])
+                               nbytes, note]
+                              + [extra.get(c, "") for c in self.extra_columns])
         self._file.flush()   # a crash must not lose the last rows
 
     def close(self) -> None:

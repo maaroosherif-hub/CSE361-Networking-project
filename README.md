@@ -144,11 +144,32 @@ Outputs go to `logs/<timestamp>_seed<seed>/`; one kept run is in
 | server | `--port` | `5005` | UDP port |
 | server | `--clients` | `4` | clients to wait for |
 | server | `--run-id` | `manual` | log folder name |
-| client | `--id` | required | client ID, 1–4 |
+| client | `--id` | required | client ID, 1–255 (the server accepts 1..`--clients`) |
 | client | `--skew-ms` | `0` | fake clock error in ms |
 | client | `--server` | `127.0.0.1` | server address |
 | client | `--port` | `5005` | server port |
 | client | `--run-id` | required | log folder name |
+| client | `--offset-mode` | `avg` | `avg`: mean offset of the 4 lowest-RTT of the last 16 samples · `min`: single lowest-RTT sample (Phase 1 filter) |
+
+### Client outputs
+
+- `clientN.csv` has extra columns `cmd_id, action_cmd, target_local_us, exec_local_us, exec_true_us, error_ms, offset_us, miss_reason` on `ARM`, `EXEC` and deadline-miss rows, and ends with a `STAT SUMMARY` row (executed, misses by reason, duplicates ignored).
+- `clientN_sync.csv` has one row per sync round: `round, time_us, rtt_us, raw_offset_us, filtered_offset_us, window_len, sync_period_ms, true_offset_us`. Offset error = `filtered_offset_us − true_offset_us`.
+- Every `ACTION_CONFIRM` is sent **3 times** (0 / 100 / 200 ms) and echoes the command's `Action_Cmd` in its header. The server ignores the extra copies.
+- `miss_reason` is `late` or `no_offset`. Duplicate `EXECUTE_AT` copies are logged as `DROP … duplicate` and never count as misses.
+
+### Client exit codes and error cases
+
+| Code | Meaning | How to trigger it (tested by hand) |
+|---|---|---|
+| `0` | normal end, BYE received | normal run |
+| `1` | no `HELLO_ACK` after 5 tries (500 ms apart) | no server running, wrong `--port`, unresolvable `--server` |
+| `2` | server silent for 10 s after registering | kill the server mid-run |
+| `3` | server answered `HELLO` with `ERROR` | duplicate `--id` while the first client is running; a 5th client (`--id 5` with `--clients 4`) |
+| `4` | invalid command-line arguments | `--id 0` |
+| `130` | Ctrl-C | |
+
+A corrupted packet (`echo garbage | nc -u 127.0.0.1 5005`) is logged as `DROP MALFORMED` by the server and as `DROP … malformed` by a client; neither crashes.
 
 ---
 
