@@ -1,0 +1,8 @@
+[aggregate] wrote /home/runner/work/CSE361-Networking-project/CSE361-Networking-project/results/metrics_per_run.csv (25 runs) and /home/runner/work/CSE361-Networking-project/CSE361-Networking-project/results/metrics_summary.csv
+
+scenario               runs  divergence ms min/median/max       tol  verdict
+baseline                  5  0.004 / 0.028 / 0.196              5.0  PASS
+symmetric_delay           5  0.017 / 0.053 / 0.786             15.0  PASS
+high_jitter               5  0.930 / 5.501 / 14.383            25.0  PASS
+high_jitter_min           5  0.120 / 6.758 / 17.710            25.0  PASS
+bursty_loss               5  0.010 / 0.029 / 0.297             15.0  PASS
