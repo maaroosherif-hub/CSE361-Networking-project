@@ -6,8 +6,10 @@ if sys.version_info < (3, 10):
     sys.exit("CDDAP requires Python 3.10 or newer")
 
 import argparse
+import csv
 import heapq
 import itertools
+import os
 import select
 import socket
 from collections import deque
@@ -18,6 +20,32 @@ from cddap.protocol import (
     STATUS_DROPPED_LATE, STATUS_EXECUTED,
     build_action_confirm, build_hello, build_sync_req, parse_packet,
 )
+
+# ---- exit codes (task C4) ----
+EXIT_OK = 0              # ran until BYE
+EXIT_NO_HELLO_ACK = 1    # no HELLO_ACK after HELLO_MAX_TRIES (no server / wrong port / bad address)
+EXIT_SERVER_SILENT = 2   # registered, then nothing from the server for SERVER_SILENT_EXIT_US
+EXIT_REJECTED = 3        # server answered HELLO with ERROR (id out of range / already taken)
+EXIT_BAD_ARGS = 4        # invalid command-line arguments (argparse would use 2)
+EXIT_INTERRUPTED = 130   # Ctrl-C
+
+# ---- redundant ACTION_CONFIRM (decision D2, task C3) ----
+CONFIRM_COPIES = 3           # every confirm is sent 3 times...
+CONFIRM_GAP_US = 100_000     # ...at 0 / 100 / 200 ms. The server ignores duplicates.
+
+# ---- deadline-miss reasons (task C2). Duplicates are never misses. ----
+MISS_LATE = "late"            # deadline already passed when EXECUTE_AT arrived
+MISS_NO_OFFSET = "no_offset"  # EXECUTE_AT arrived before the first sync sample
+MISS_REASONS = (MISS_LATE, MISS_NO_OFFSET)
+
+# extra columns in clientN.csv (after logger.COLUMNS); filled on EXEC and miss rows
+CLIENT_LOG_COLUMNS = ("cmd_id", "action_cmd", "target_local_us", "exec_local_us",
+                      "exec_true_us", "error_ms", "offset_us", "miss_reason")
+
+# clientN_sync.csv: one row per completed sync round.
+# true_offset_us (= -skew) is ground truth, so offset error = filtered - true.
+SYNC_CSV_COLUMNS = ("round", "time_us", "rtt_us", "raw_offset_us", "filtered_offset_us",
+                    "window_len", "sync_period_ms", "true_offset_us")
 
 HELLO_RETRY_US = 500_000   # wait 500 ms for HELLO_ACK before resending
 HELLO_MAX_TRIES = 5        # give up after 5 HELLOs
@@ -87,10 +115,26 @@ class OffsetFilter:
         return max(rtts) - min(rtts) if rtts else 0
 
 
-def parse_args():
-    parser = argparse.ArgumentParser(description="CDDAP client")
-    parser.add_argument("--id", type=int, required=True, choices=[1, 2, 3, 4],
-                        help="client id (1-4)")
+class _ArgParser(argparse.ArgumentParser):
+    """argparse exits with 2 on a usage error, which would collide with
+    EXIT_SERVER_SILENT. Use our own EXIT_BAD_ARGS instead."""
+
+    def error(self, message):
+        self.print_usage(sys.stderr)
+        self.exit(EXIT_BAD_ARGS, f"{self.prog}: error: {message}\n")
+
+
+def client_id_arg(text):
+    value = int(text)
+    if not 1 <= value <= 255:        # Client_ID is one byte; 0 is the server
+        raise argparse.ArgumentTypeError("client id must be 1-255")
+    return value
+
+
+def parse_args(argv=None):
+    parser = _ArgParser(description="CDDAP client")
+    parser.add_argument("--id", type=client_id_arg, required=True,
+                        help="client id (1-255; the server accepts 1..its --clients)")
     parser.add_argument("--skew-ms", type=int, default=0,
                         help="fake clock error in ms, added to this client's clock")
     parser.add_argument("--server", type=str, default="127.0.0.1",
@@ -103,13 +147,20 @@ def parse_args():
     parser.add_argument("--offset-mode", choices=OFFSET_MODES, default="avg",
                         help="avg: mean of the 4 lowest-RTT samples (default); "
                              "min: single lowest-RTT sample (Phase 1 filter)")
-    return parser.parse_args()
+    return parser.parse_args(argv)
 
 
 def send_packet(sock, log, pkt, addr, msg_type, seq, client_id, note=""):
-    """sendto() + one SEND row in the log. Every packet goes through here."""
-    sock.sendto(pkt, addr)
+    """sendto() + one SEND row in the log. Every packet goes through here.
+    A failed sendto (unresolvable address, no route, Windows ICMP reset) is
+    logged as SENDFAIL and returns False instead of crashing the client."""
+    try:
+        sock.sendto(pkt, addr)
+    except OSError as e:
+        log.log("SENDFAIL", msg_type, seq, client_id, addr, len(pkt), f"{note} {e}".strip())
+        return False
     log.log("SEND", msg_type, seq, client_id, addr, len(pkt), note)
+    return True
 
 
 def recv_until(sock, deadline_us, local_clock_us):
@@ -117,19 +168,22 @@ def recv_until(sock, deadline_us, local_clock_us):
     Returns (data, addr, recv_time_us), or None if the deadline passed first.
     recv_time_us is read the instant recvfrom returns - before any parsing or
     logging - because that work would otherwise be counted as network delay."""
-    remaining_us = deadline_us - local_clock_us()
-    if remaining_us <= 0:
-        return None
-    sock.settimeout(remaining_us / 1_000_000)   # settimeout wants seconds
-    try:
-        data, addr = sock.recvfrom(2048)
-        return data, addr, local_clock_us()
-    except socket.timeout:
-        return None
-    except ConnectionResetError:
-        # Windows only: server port closed -> ICMP "port unreachable" shows up
-        # as an error on the next recvfrom. Treat it like "no reply yet".
-        return None
+    while True:
+        remaining_us = deadline_us - local_clock_us()
+        if remaining_us <= 0:
+            return None
+        sock.settimeout(remaining_us / 1_000_000)   # settimeout wants seconds
+        try:
+            data, addr = sock.recvfrom(2048)
+            return data, addr, local_clock_us()
+        except socket.timeout:
+            return None
+        except ConnectionResetError:
+            # Windows only: server port closed -> ICMP "port unreachable" shows up
+            # as an error on the next recvfrom. Treat it like "no reply yet" and
+            # keep waiting until the deadline, so HELLO retries stay 500 ms apart
+            # on Windows exactly as on Linux.
+            continue
 
 
 def check_packet(log, data, addr, server_addr):
@@ -163,7 +217,8 @@ def recv_packet(sock, log, deadline_us, local_clock_us, server_addr):
 
 def do_hello(sock, log, server_addr, client_id, seq, local_clock_us):
     """Send HELLO, wait for HELLO_ACK. Retry every 500 ms, max 5 tries.
-    Returns True when the server acknowledged us."""
+    Returns EXIT_OK when acknowledged, EXIT_REJECTED when the server answered
+    with ERROR (id out of range or already taken), EXIT_NO_HELLO_ACK otherwise."""
     for attempt in range(1, HELLO_MAX_TRIES + 1):
         s = next(seq)
         send_packet(sock, log, build_hello(client_id, s, local_clock_us()),
@@ -179,16 +234,21 @@ def do_hello(sock, log, server_addr, client_id, seq, local_clock_us):
             msg_type, msg, _ = got
             if msg_type == MsgType.HELLO_ACK:
                 print(f"[client {client_id}] HELLO_ACK received (server seq {msg.seq})")
-                return True
+                return EXIT_OK
+            if msg_type == MsgType.ERROR:
+                # the server refused us: retrying the same HELLO cannot help
+                print(f"[client {client_id}] rejected by server: ERROR code {msg.error_code} "
+                      f"(client id {client_id} out of range or already in use)")
+                return EXIT_REJECTED
             # any other type before we're registered: ignore and keep waiting
-    return False
+    return EXIT_NO_HELLO_ACK
 
 
 class Client:
     """After registration, everything runs in ONE event loop (run):
     wait for a packet with a timeout, handle it, then check timers.
-    That way a sync exchange, a pending deadline and a new command can all be
-    in progress at once, and no packet is ever skipped while waiting.
+    That way a sync exchange, a pending deadline, queued confirm copies and a
+    new command can all be in progress at once, and no packet is ever skipped.
 
     States: SYNCING (window not full yet) -> READY (offset trusted)
             READY -> ARMED (a command is waiting for its deadline) -> READY
@@ -202,18 +262,33 @@ class Client:
         self.seq = seq
         self.clock = local_clock_us
         self.filt = OffsetFilter(mode=args.offset_mode)
+        self.true_offset_us = -args.skew_ms * 1000   # ground truth: server - client clock
 
         self.sync_t1 = None              # t1 of the outstanding SYNC_REQ, if any
         self.sync_deadline = 0
         self.next_sync_at = self.clock() # start the burst immediately
         self.sync_period = SYNC_BURST_GAP_US
+        self.sync_round = 0
 
         self.armed = []                  # heap of (target_server_us, cmd_id, action_cmd)
         self.seen_cmds = set()           # duplicate EXECUTE_AT suppression
+        self.confirm_timers = []         # heap of (due_local_us, tiebreak, copy_no, confirm_args)
+        self._tiebreak = itertools.count()
         self.last_heard = self.clock()
         self.done = False
         self.executed = 0
-        self.misses = 0
+        self.duplicates = 0
+        self.misses = {r: 0 for r in MISS_REASONS}
+
+        sync_path = os.path.join(log.dir, f"client{self.id}_sync.csv")
+        self._sync_file = open(sync_path, "w", newline="", encoding="utf-8")
+        self._sync_csv = csv.writer(self._sync_file)
+        self._sync_csv.writerow(SYNC_CSV_COLUMNS)
+        self._sync_file.flush()
+
+    def close(self):
+        if not self._sync_file.closed:
+            self._sync_file.close()
 
     # ---------- state ----------
     def state(self):
@@ -225,6 +300,10 @@ class Client:
 
     def offset_us(self):
         return self.filt.offset()
+
+    @property
+    def miss_count(self):
+        return sum(self.misses.values())
 
     # ---------- sync ----------
     def start_sync(self):
@@ -251,6 +330,11 @@ class Client:
         self.filt.add(rtt_us, offset_us)
         best_rtt, _ = self.filt.best()
         filtered = self.filt.offset()
+        self.sync_round += 1
+        self._sync_csv.writerow([self.sync_round, now_us(), rtt_us, offset_us, filtered,
+                                 len(self.filt.samples), self.sync_period // 1000,
+                                 self.true_offset_us])
+        self._sync_file.flush()
         self.log.log("SYNC", "OFFSET", msg.seq, self.id, self.server_addr, 0,
                      f"rtt={rtt_us} offset={offset_us} filtered_offset={filtered} "
                      f"best_rtt={best_rtt} mode={self.filt.mode}")
@@ -277,33 +361,41 @@ class Client:
     # ---------- commands ----------
     def on_execute_at(self, msg):
         if msg.cmd_id in self.seen_cmds:
+            # one of the server's redundant copies (D2): expected, never a miss
+            self.duplicates += 1
             self.log.log("DROP", MsgType.EXECUTE_AT, msg.seq, 0, self.server_addr, 0,
-                         f"duplicate cmd {msg.cmd_id}")
+                         f"duplicate cmd {msg.cmd_id}", cmd_id=msg.cmd_id)
             return
         self.seen_cmds.add(msg.cmd_id)
 
         offset = self.offset_us()
         if offset is None:
             # no clock estimate yet: cannot place this deadline at all
-            self.drop_late(msg.cmd_id, "no offset yet")
+            self.drop_late(msg.cmd_id, msg.action_cmd, MISS_NO_OFFSET, "no offset yet")
             return
 
         target_local = msg.target_time_us - offset      # local = server - offset
         remaining = target_local - self.clock()
         if remaining <= 0:
             # spec: a command whose deadline has already passed is dropped, never executed
-            self.drop_late(msg.cmd_id, f"deadline passed {-remaining / 1000:.1f} ms ago")
+            self.drop_late(msg.cmd_id, msg.action_cmd, MISS_LATE,
+                           f"deadline passed {-remaining / 1000:.1f} ms ago",
+                           target_local=target_local, offset=offset)
             return
         heapq.heappush(self.armed, (msg.target_time_us, msg.cmd_id, msg.action_cmd))
         self.log.log("ARM", MsgType.EXECUTE_AT, msg.seq, self.id, self.server_addr, 0,
-                     f"cmd {msg.cmd_id} fires in {remaining / 1000:.1f} ms")
+                     f"cmd {msg.cmd_id} fires in {remaining / 1000:.1f} ms",
+                     cmd_id=msg.cmd_id, action_cmd=msg.action_cmd,
+                     target_local_us=target_local, offset_us=offset)
 
-    def drop_late(self, cmd_id, why):
-        self.misses += 1
+    def drop_late(self, cmd_id, action, reason, why, target_local="", offset=""):
+        self.misses[reason] += 1
         print(f"[client {self.id}] cmd {cmd_id} DROPPED: {why}")
         self.log.log("DROP", MsgType.EXECUTE_AT, "", self.id, self.server_addr, 0,
-                     f"deadline miss cmd {cmd_id}: {why}")
-        self.confirm(cmd_id, 0, now_us(), STATUS_DROPPED_LATE)
+                     f"deadline miss cmd {cmd_id}: {why}",
+                     cmd_id=cmd_id, action_cmd=action, target_local_us=target_local,
+                     offset_us=offset, miss_reason=reason)
+        self.confirm(cmd_id, action, 0, now_us(), STATUS_DROPPED_LATE)
 
     def fire_due_commands(self):
         """Fire every armed command whose deadline is within SPIN_US.
@@ -325,15 +417,39 @@ class Client:
             error_ms = (exec_local - target_local) / 1000
             print(f"[client {self.id}] EXECUTED cmd {cmd_id} (action {action}) "
                   f"{error_ms:+.3f} ms from local target")
-            self.confirm(cmd_id, exec_local + offset, true_exec, STATUS_EXECUTED)
+            self.log.log("EXEC", "ACTION", "", self.id, "", 0,
+                         f"cmd {cmd_id} action {action}",
+                         cmd_id=cmd_id, action_cmd=action, target_local_us=target_local,
+                         exec_local_us=exec_local, exec_true_us=true_exec,
+                         error_ms=f"{error_ms:.3f}", offset_us=offset)
+            self.confirm(cmd_id, action, exec_local + offset, true_exec, STATUS_EXECUTED)
 
-    def confirm(self, cmd_id, exec_server_us, true_exec_us, status):
+    # ---------- redundant confirms (C3) ----------
+    def confirm(self, cmd_id, action, exec_server_us, true_exec_us, status):
+        """Send copy 1 now and queue copies 2..CONFIRM_COPIES, CONFIRM_GAP_US apart.
+        The copies are sent from the event loop (send_due_confirms), never by sleeping.
+        Every copy carries the same payload; Action_Cmd is echoed in the header."""
+        fields = (cmd_id, action, max(exec_server_us, 0), true_exec_us,
+                  self.offset_us() or 0, status)
+        self._send_confirm_copy(fields, 1)
+        now = self.clock()
+        for copy_no in range(2, CONFIRM_COPIES + 1):
+            due = now + (copy_no - 1) * CONFIRM_GAP_US
+            heapq.heappush(self.confirm_timers, (due, next(self._tiebreak), copy_no, fields))
+
+    def _send_confirm_copy(self, fields, copy_no):
+        cmd_id, action, exec_server_us, true_exec_us, offset, status = fields
         s = next(self.seq)
-        offset = self.offset_us() or 0
-        pkt = build_action_confirm(self.id, s, self.clock(), cmd_id,
-                                   max(exec_server_us, 0), true_exec_us, offset, status)
+        pkt = build_action_confirm(self.id, s, self.clock(), cmd_id, exec_server_us,
+                                   true_exec_us, offset, status, action_cmd=action)
         send_packet(self.sock, self.log, pkt, self.server_addr, MsgType.ACTION_CONFIRM, s,
-                    self.id, note=f"cmd {cmd_id} status {status} exec={exec_server_us}")
+                    self.id, note=f"cmd {cmd_id} status {status} exec={exec_server_us} "
+                                  f"copy {copy_no}/{CONFIRM_COPIES}")
+
+    def send_due_confirms(self, now):
+        while self.confirm_timers and self.confirm_timers[0][0] <= now:
+            _, _, copy_no, fields = heapq.heappop(self.confirm_timers)
+            self._send_confirm_copy(fields, copy_no)
 
     # ---------- event loop ----------
     def handle(self, msg_type, msg, t_recv):
@@ -368,7 +484,14 @@ class Client:
             times.append(self.sync_deadline)
         if self.armed:
             times.append(self.armed[0][0] - self.offset_us() - SPIN_US)
+        if self.confirm_timers:
+            times.append(self.confirm_timers[0][0])
         return max(0, min(times) - now)
+
+    def summary(self):
+        return (f"{self.executed} executed, {self.miss_count} deadline misses "
+                f"(late={self.misses[MISS_LATE]}, no_offset={self.misses[MISS_NO_OFFSET]}), "
+                f"{self.duplicates} duplicate EXECUTE_AT ignored")
 
     def run(self):
         while not self.done:
@@ -386,12 +509,18 @@ class Client:
                 self.start_sync()
                 self.schedule_next_sync(now)
             self.fire_due_commands()
+            self.send_due_confirms(self.clock())
             if now - self.last_heard > SERVER_SILENT_EXIT_US:
                 print(f"[client {self.id}] server silent for "
-                      f"{SERVER_SILENT_EXIT_US // 1_000_000} s, exiting")
-                return 2
-        print(f"[client {self.id}] done: {self.executed} executed, {self.misses} dropped late")
-        return 0
+                      f"{SERVER_SILENT_EXIT_US // 1_000_000} s, exiting (code {EXIT_SERVER_SILENT})")
+                self.log_summary()
+                return EXIT_SERVER_SILENT
+        print(f"[client {self.id}] done: {self.summary()}")
+        self.log_summary()
+        return EXIT_OK
+
+    def log_summary(self):
+        self.log.log("STAT", "SUMMARY", "", self.id, "", 0, self.summary())
 
 
 def main():
@@ -405,18 +534,29 @@ def main():
     seq = itertools.count(1)               # per-sender Seq_Num, starts at 1
 
     sock = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
-    log = PacketLogger(args.run_id, node=f"client{args.id}", log_dir=args.log_dir)
+    log = PacketLogger(args.run_id, node=f"client{args.id}", log_dir=args.log_dir,
+                       extra_columns=CLIENT_LOG_COLUMNS)
+    client = None
     try:
-        if not do_hello(sock, log, server_addr, args.id, seq, local_clock_us):
-            print(f"[client {args.id}] no HELLO_ACK after {HELLO_MAX_TRIES} tries, giving up")
-            return 1
+        result = do_hello(sock, log, server_addr, args.id, seq, local_clock_us)
+        if result == EXIT_NO_HELLO_ACK:
+            print(f"[client {args.id}] no HELLO_ACK from {args.server}:{args.port} after "
+                  f"{HELLO_MAX_TRIES} tries, giving up (code {EXIT_NO_HELLO_ACK}). "
+                  f"Is the server running on that address and port?")
+            return EXIT_NO_HELLO_ACK
+        if result == EXIT_REJECTED:
+            print(f"[client {args.id}] giving up (code {EXIT_REJECTED})")
+            return EXIT_REJECTED
         print(f"[client {args.id}] registered with server {server_addr}")
         sock.setblocking(False)            # from here on, select() decides when to read
-        return Client(args, sock, log, server_addr, seq, local_clock_us).run()
+        client = Client(args, sock, log, server_addr, seq, local_clock_us)
+        return client.run()
     except KeyboardInterrupt:
         print(f"\n[client {args.id}] stopped by user")
-        return 130
+        return EXIT_INTERRUPTED
     finally:
+        if client is not None:
+            client.close()
         sock.close()
         log.close()
 
