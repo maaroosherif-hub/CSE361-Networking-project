@@ -1,0 +1,344 @@
+[client 2] HELLO sent (try 1/5)
+[client 2] HELLO_ACK received (server seq 4)
+[client 2] registered with server ('127.0.0.1', 5005)
+[client 2] READY, offset = -66.994 ms (avg mode, min RTT 100092 us)
+[client 2] EXECUTED cmd 1 (action 40823) +0.000 ms from local target
+[client 2] EXECUTED cmd 2 (action 16741) +0.000 ms from local target
+[client 2] EXECUTED cmd 3 (action 48614) +0.000 ms from local target
+[client 2] EXECUTED cmd 4 (action 23497) +0.000 ms from local target
+[client 2] EXECUTED cmd 5 (action 52114) +0.000 ms from local target
+[client 2] EXECUTED cmd 6 (action 45250) +0.000 ms from local target
+[client 2] EXECUTED cmd 7 (action 61765) +0.000 ms from local target
+[client 2] EXECUTED cmd 8 (action 55150) +0.000 ms from local target
+[client 2] EXECUTED cmd 9 (action 48490) +0.000 ms from local target
+[client 2] EXECUTED cmd 10 (action 42732) +0.000 ms from local target
+[client 2] EXECUTED cmd 11 (action 60446) +0.000 ms from local target
+[client 2] EXECUTED cmd 12 (action 34737) +0.000 ms from local target
+[client 2] EXECUTED cmd 13 (action 1901) +0.000 ms from local target
+[client 2] EXECUTED cmd 14 (action 55074) +0.000 ms from local target
+[client 2] EXECUTED cmd 15 (action 30516) +0.000 ms from local target
+[client 2] EXECUTED cmd 16 (action 50854) +0.000 ms from local target
+[client 2] EXECUTED cmd 17 (action 61824) +0.000 ms from local target
+[client 2] EXECUTED cmd 18 (action 16322) +0.000 ms from local target
+[client 2] EXECUTED cmd 19 (action 42532) +0.000 ms from local target
+[client 2] EXECUTED cmd 20 (action 3399) +0.000 ms from local target
+[client 2] EXECUTED cmd 21 (action 59042) +0.000 ms from local target
+[client 2] EXECUTED cmd 22 (action 10280) +0.000 ms from local target
+[client 2] EXECUTED cmd 23 (action 7420) +0.000 ms from local target
+[client 2] EXECUTED cmd 24 (action 24366) +0.000 ms from local target
+[client 2] EXECUTED cmd 25 (action 30741) +0.000 ms from local target
+[client 2] EXECUTED cmd 26 (action 56915) +0.000 ms from local target
+[client 2] EXECUTED cmd 27 (action 16160) +0.000 ms from local target
+[client 2] EXECUTED cmd 28 (action 24954) +0.000 ms from local target
+[client 2] EXECUTED cmd 29 (action 35636) +0.000 ms from local target
+[client 2] EXECUTED cmd 30 (action 6683) +0.000 ms from local target
+[client 2] EXECUTED cmd 31 (action 37614) +0.000 ms from local target
+[client 2] EXECUTED cmd 32 (action 16341) +0.000 ms from local target
+[client 2] EXECUTED cmd 33 (action 860) +0.000 ms from local target
+[client 2] EXECUTED cmd 34 (action 47919) +0.000 ms from local target
+[client 2] EXECUTED cmd 35 (action 14204) +0.000 ms from local target
+[client 2] EXECUTED cmd 36 (action 26749) +0.000 ms from local target
+[client 2] EXECUTED cmd 37 (action 18317) +0.000 ms from local target
+[client 2] EXECUTED cmd 38 (action 11933) +0.000 ms from local target
+[client 2] EXECUTED cmd 39 (action 60054) +0.000 ms from local target
+[client 2] EXECUTED cmd 40 (action 56850) +0.000 ms from local target
+[client 2] EXECUTED cmd 41 (action 50183) +0.000 ms from local target
+[client 2] EXECUTED cmd 42 (action 25523) +0.000 ms from local target
+[client 2] EXECUTED cmd 43 (action 10460) +0.000 ms from local target
+[client 2] EXECUTED cmd 44 (action 49934) +0.000 ms from local target
+[client 2] EXECUTED cmd 45 (action 52242) +0.000 ms from local target
+[client 2] EXECUTED cmd 46 (action 4715) +0.000 ms from local target
+[client 2] EXECUTED cmd 47 (action 9095) +0.000 ms from local target
+[client 2] EXECUTED cmd 48 (action 40497) +0.000 ms from local target
+[client 2] EXECUTED cmd 49 (action 40466) +0.000 ms from local target
+[client 2] EXECUTED cmd 50 (action 29153) +0.000 ms from local target
+[client 2] cmd 51 DROPPED: deadline passed 550.2 ms ago
+[client 2] cmd 52 DROPPED: deadline passed 550.2 ms ago
+[client 2] BYE received
+[client 2] done: 50 executed, 2 deadline misses (late=2, no_offset=0), 102 duplicate EXECUTE_AT ignored
+[client 1] HELLO sent (try 1/5)
+[client 1] HELLO_ACK received (server seq 2)
+[client 1] registered with server ('127.0.0.1', 5005)
+[client 1] READY, offset = +39.016 ms (avg mode, min RTT 100086 us)
+[client 1] EXECUTED cmd 1 (action 40823) +0.000 ms from local target
+[client 1] EXECUTED cmd 2 (action 16741) +0.000 ms from local target
+[client 1] EXECUTED cmd 3 (action 48614) +0.000 ms from local target
+[client 1] EXECUTED cmd 4 (action 23497) +0.000 ms from local target
+[client 1] EXECUTED cmd 5 (action 52114) +0.000 ms from local target
+[client 1] EXECUTED cmd 6 (action 45250) +0.000 ms from local target
+[client 1] EXECUTED cmd 7 (action 61765) +0.000 ms from local target
+[client 1] EXECUTED cmd 8 (action 55150) +0.000 ms from local target
+[client 1] EXECUTED cmd 9 (action 48490) +0.000 ms from local target
+[client 1] EXECUTED cmd 10 (action 42732) +0.000 ms from local target
+[client 1] EXECUTED cmd 11 (action 60446) +0.000 ms from local target
+[client 1] EXECUTED cmd 12 (action 34737) +0.000 ms from local target
+[client 1] EXECUTED cmd 13 (action 1901) +0.000 ms from local target
+[client 1] EXECUTED cmd 14 (action 55074) +0.000 ms from local target
+[client 1] EXECUTED cmd 15 (action 30516) +0.000 ms from local target
+[client 1] EXECUTED cmd 16 (action 50854) +0.000 ms from local target
+[client 1] EXECUTED cmd 17 (action 61824) +0.000 ms from local target
+[client 1] EXECUTED cmd 18 (action 16322) +0.000 ms from local target
+[client 1] EXECUTED cmd 19 (action 42532) +0.000 ms from local target
+[client 1] EXECUTED cmd 20 (action 3399) +0.000 ms from local target
+[client 1] EXECUTED cmd 21 (action 59042) +0.000 ms from local target
+[client 1] EXECUTED cmd 22 (action 10280) +0.000 ms from local target
+[client 1] EXECUTED cmd 23 (action 7420) +0.000 ms from local target
+[client 1] EXECUTED cmd 24 (action 24366) +0.000 ms from local target
+[client 1] EXECUTED cmd 25 (action 30741) +0.000 ms from local target
+[client 1] EXECUTED cmd 26 (action 56915) +0.000 ms from local target
+[client 1] EXECUTED cmd 27 (action 16160) +0.000 ms from local target
+[client 1] EXECUTED cmd 28 (action 24954) +0.000 ms from local target
+[client 1] EXECUTED cmd 29 (action 35636) +0.000 ms from local target
+[client 1] EXECUTED cmd 30 (action 6683) +0.000 ms from local target
+[client 1] EXECUTED cmd 31 (action 37614) +0.000 ms from local target
+[client 1] EXECUTED cmd 32 (action 16341) +0.000 ms from local target
+[client 1] EXECUTED cmd 33 (action 860) +0.000 ms from local target
+[client 1] EXECUTED cmd 34 (action 47919) +0.000 ms from local target
+[client 1] EXECUTED cmd 35 (action 14204) +0.000 ms from local target
+[client 1] EXECUTED cmd 36 (action 26749) +0.000 ms from local target
+[client 1] EXECUTED cmd 37 (action 18317) +0.000 ms from local target
+[client 1] EXECUTED cmd 38 (action 11933) +0.000 ms from local target
+[client 1] EXECUTED cmd 39 (action 60054) +0.000 ms from local target
+[client 1] EXECUTED cmd 40 (action 56850) +0.000 ms from local target
+[client 1] EXECUTED cmd 41 (action 50183) +0.000 ms from local target
+[client 1] EXECUTED cmd 42 (action 25523) +0.000 ms from local target
+[client 1] EXECUTED cmd 43 (action 10460) +0.000 ms from local target
+[client 1] EXECUTED cmd 44 (action 49934) +0.000 ms from local target
+[client 1] EXECUTED cmd 45 (action 52242) +0.000 ms from local target
+[client 1] EXECUTED cmd 46 (action 4715) +0.000 ms from local target
+[client 1] EXECUTED cmd 47 (action 9095) +0.000 ms from local target
+[client 1] EXECUTED cmd 48 (action 40497) +0.000 ms from local target
+[client 1] EXECUTED cmd 49 (action 40466) +0.000 ms from local target
+[client 1] EXECUTED cmd 50 (action 29153) +0.000 ms from local target
+[client 1] cmd 51 DROPPED: deadline passed 550.3 ms ago
+[client 1] cmd 52 DROPPED: deadline passed 550.4 ms ago
+[client 1] BYE received
+[client 1] done: 50 executed, 2 deadline misses (late=2, no_offset=0), 102 duplicate EXECUTE_AT ignored
+[client 3] HELLO sent (try 1/5)
+[client 3] HELLO_ACK received (server seq 3)
+[client 3] registered with server ('127.0.0.1', 5005)
+[client 3] READY, offset = -241.968 ms (avg mode, min RTT 100096 us)
+[client 3] EXECUTED cmd 1 (action 40823) +0.001 ms from local target
+[client 3] EXECUTED cmd 2 (action 16741) +0.001 ms from local target
+[client 3] EXECUTED cmd 3 (action 48614) +0.000 ms from local target
+[client 3] EXECUTED cmd 4 (action 23497) +0.000 ms from local target
+[client 3] EXECUTED cmd 5 (action 52114) +0.000 ms from local target
+[client 3] EXECUTED cmd 6 (action 45250) +0.000 ms from local target
+[client 3] EXECUTED cmd 7 (action 61765) +0.000 ms from local target
+[client 3] EXECUTED cmd 8 (action 55150) +0.000 ms from local target
+[client 3] EXECUTED cmd 9 (action 48490) +0.000 ms from local target
+[client 3] EXECUTED cmd 10 (action 42732) +0.000 ms from local target
+[client 3] EXECUTED cmd 11 (action 60446) +0.000 ms from local target
+[client 3] EXECUTED cmd 12 (action 34737) +0.000 ms from local target
+[client 3] EXECUTED cmd 13 (action 1901) +0.000 ms from local target
+[client 3] EXECUTED cmd 14 (action 55074) +0.000 ms from local target
+[client 3] EXECUTED cmd 15 (action 30516) +0.000 ms from local target
+[client 3] EXECUTED cmd 16 (action 50854) +0.000 ms from local target
+[client 3] EXECUTED cmd 17 (action 61824) +0.000 ms from local target
+[client 3] EXECUTED cmd 18 (action 16322) +0.000 ms from local target
+[client 3] EXECUTED cmd 19 (action 42532) +0.000 ms from local target
+[client 3] EXECUTED cmd 20 (action 3399) +0.000 ms from local target
+[client 3] EXECUTED cmd 21 (action 59042) +0.000 ms from local target
+[client 3] EXECUTED cmd 22 (action 10280) +0.000 ms from local target
+[client 3] EXECUTED cmd 23 (action 7420) +0.000 ms from local target
+[client 3] EXECUTED cmd 24 (action 24366) +0.000 ms from local target
+[client 3] EXECUTED cmd 25 (action 30741) +0.000 ms from local target
+[client 3] EXECUTED cmd 26 (action 56915) +0.000 ms from local target
+[client 3] EXECUTED cmd 27 (action 16160) +0.000 ms from local target
+[client 3] EXECUTED cmd 28 (action 24954) +0.000 ms from local target
+[client 3] EXECUTED cmd 29 (action 35636) +0.000 ms from local target
+[client 3] EXECUTED cmd 30 (action 6683) +0.000 ms from local target
+[client 3] EXECUTED cmd 31 (action 37614) +0.000 ms from local target
+[client 3] EXECUTED cmd 32 (action 16341) +0.000 ms from local target
+[client 3] EXECUTED cmd 33 (action 860) +0.000 ms from local target
+[client 3] EXECUTED cmd 34 (action 47919) +0.000 ms from local target
+[client 3] EXECUTED cmd 35 (action 14204) +0.000 ms from local target
+[client 3] EXECUTED cmd 36 (action 26749) +0.000 ms from local target
+[client 3] EXECUTED cmd 37 (action 18317) +0.000 ms from local target
+[client 3] EXECUTED cmd 38 (action 11933) +0.000 ms from local target
+[client 3] EXECUTED cmd 39 (action 60054) +0.000 ms from local target
+[client 3] EXECUTED cmd 40 (action 56850) +0.000 ms from local target
+[client 3] EXECUTED cmd 41 (action 50183) +0.000 ms from local target
+[client 3] EXECUTED cmd 42 (action 25523) +0.000 ms from local target
+[client 3] EXECUTED cmd 43 (action 10460) +0.000 ms from local target
+[client 3] EXECUTED cmd 44 (action 49934) +0.000 ms from local target
+[client 3] EXECUTED cmd 45 (action 52242) +0.000 ms from local target
+[client 3] EXECUTED cmd 46 (action 4715) +0.000 ms from local target
+[client 3] EXECUTED cmd 47 (action 9095) +0.000 ms from local target
+[client 3] EXECUTED cmd 48 (action 40497) +0.000 ms from local target
+[client 3] EXECUTED cmd 49 (action 40466) +0.000 ms from local target
+[client 3] EXECUTED cmd 50 (action 29153) +0.000 ms from local target
+[client 3] cmd 51 DROPPED: deadline passed 550.3 ms ago
+[client 3] cmd 52 DROPPED: deadline passed 550.3 ms ago
+[client 3] BYE received
+[client 3] done: 50 executed, 2 deadline misses (late=2, no_offset=0), 102 duplicate EXECUTE_AT ignored
+[client 4] HELLO sent (try 1/5)
+[client 4] HELLO_ACK received (server seq 1)
+[client 4] registered with server ('127.0.0.1', 5005)
+[client 4] READY, offset = +271.022 ms (avg mode, min RTT 100159 us)
+[client 4] EXECUTED cmd 1 (action 40823) +0.000 ms from local target
+[client 4] EXECUTED cmd 2 (action 16741) +0.000 ms from local target
+[client 4] EXECUTED cmd 3 (action 48614) +0.000 ms from local target
+[client 4] EXECUTED cmd 4 (action 23497) +0.000 ms from local target
+[client 4] EXECUTED cmd 5 (action 52114) +0.000 ms from local target
+[client 4] EXECUTED cmd 6 (action 45250) +0.000 ms from local target
+[client 4] EXECUTED cmd 7 (action 61765) +0.000 ms from local target
+[client 4] EXECUTED cmd 8 (action 55150) +0.000 ms from local target
+[client 4] EXECUTED cmd 9 (action 48490) +0.000 ms from local target
+[client 4] EXECUTED cmd 10 (action 42732) +0.000 ms from local target
+[client 4] EXECUTED cmd 11 (action 60446) +0.000 ms from local target
+[client 4] EXECUTED cmd 12 (action 34737) +0.000 ms from local target
+[client 4] EXECUTED cmd 13 (action 1901) +0.000 ms from local target
+[client 4] EXECUTED cmd 14 (action 55074) +0.000 ms from local target
+[client 4] EXECUTED cmd 15 (action 30516) +0.000 ms from local target
+[client 4] EXECUTED cmd 16 (action 50854) +0.000 ms from local target
+[client 4] EXECUTED cmd 17 (action 61824) +0.000 ms from local target
+[client 4] EXECUTED cmd 18 (action 16322) +0.000 ms from local target
+[client 4] EXECUTED cmd 19 (action 42532) +0.000 ms from local target
+[client 4] EXECUTED cmd 20 (action 3399) +0.000 ms from local target
+[client 4] EXECUTED cmd 21 (action 59042) +0.000 ms from local target
+[client 4] EXECUTED cmd 22 (action 10280) +0.000 ms from local target
+[client 4] EXECUTED cmd 23 (action 7420) +0.000 ms from local target
+[client 4] EXECUTED cmd 24 (action 24366) +0.000 ms from local target
+[client 4] EXECUTED cmd 25 (action 30741) +0.000 ms from local target
+[client 4] EXECUTED cmd 26 (action 56915) +0.000 ms from local target
+[client 4] EXECUTED cmd 27 (action 16160) +0.000 ms from local target
+[client 4] EXECUTED cmd 28 (action 24954) +0.000 ms from local target
+[client 4] EXECUTED cmd 29 (action 35636) +0.000 ms from local target
+[client 4] EXECUTED cmd 30 (action 6683) +0.000 ms from local target
+[client 4] EXECUTED cmd 31 (action 37614) +0.000 ms from local target
+[client 4] EXECUTED cmd 32 (action 16341) +0.000 ms from local target
+[client 4] EXECUTED cmd 33 (action 860) +0.000 ms from local target
+[client 4] EXECUTED cmd 34 (action 47919) +0.000 ms from local target
+[client 4] EXECUTED cmd 35 (action 14204) +0.000 ms from local target
+[client 4] EXECUTED cmd 36 (action 26749) +0.000 ms from local target
+[client 4] EXECUTED cmd 37 (action 18317) +0.000 ms from local target
+[client 4] EXECUTED cmd 38 (action 11933) +0.000 ms from local target
+[client 4] EXECUTED cmd 39 (action 60054) +0.000 ms from local target
+[client 4] EXECUTED cmd 40 (action 56850) +0.000 ms from local target
+[client 4] EXECUTED cmd 41 (action 50183) +0.000 ms from local target
+[client 4] EXECUTED cmd 42 (action 25523) +0.000 ms from local target
+[client 4] EXECUTED cmd 43 (action 10460) +0.000 ms from local target
+[client 4] EXECUTED cmd 44 (action 49934) +0.000 ms from local target
+[client 4] EXECUTED cmd 45 (action 52242) +0.000 ms from local target
+[client 4] EXECUTED cmd 46 (action 4715) +0.000 ms from local target
+[client 4] EXECUTED cmd 47 (action 9095) +0.000 ms from local target
+[client 4] EXECUTED cmd 48 (action 40497) +0.000 ms from local target
+[client 4] EXECUTED cmd 49 (action 40466) +0.000 ms from local target
+[client 4] EXECUTED cmd 50 (action 29153) +0.000 ms from local target
+[client 4] cmd 51 DROPPED: deadline passed 550.5 ms ago
+[client 4] cmd 52 DROPPED: deadline passed 550.5 ms ago
+[client 4] BYE received
+[client 4] done: 50 executed, 2 deadline misses (late=2, no_offset=0), 102 duplicate EXECUTE_AT ignored
+[server] listening on 127.0.0.1:5005, expecting 4 clients, 3 copies per command, tolerance 15.0 ms
+[server] client 4 registered from 127.0.0.1:59425 (1/4)
+[server] client 1 registered from 127.0.0.1:53926 (2/4)
+[server] client 3 registered from 127.0.0.1:49229 (3/4)
+[server] client 2 registered from 127.0.0.1:40554 (4/4)
+[server] all clients registered, warm-up 6.0 s
+[server] EXECUTE_AT cmd 1 (normal) sent, target in +500 ms
+[server] EXECUTE_AT cmd 2 (normal) sent, target in +500 ms
+[server] cmd 1: divergence 0.081 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 3 (normal) sent, target in +500 ms
+[server] cmd 2: divergence 0.075 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 4 (normal) sent, target in +500 ms
+[server] cmd 3: divergence 0.076 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 5 (normal) sent, target in +500 ms
+[server] cmd 4: divergence 0.071 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 6 (normal) sent, target in +500 ms
+[server] cmd 5: divergence 0.071 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 7 (normal) sent, target in +500 ms
+[server] cmd 6: divergence 0.039 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 8 (normal) sent, target in +500 ms
+[server] cmd 7: divergence 0.039 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 9 (normal) sent, target in +500 ms
+[server] cmd 8: divergence 0.043 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 10 (normal) sent, target in +500 ms
+[server] cmd 9: divergence 0.043 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 11 (normal) sent, target in +500 ms
+[server] cmd 10: divergence 0.047 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 12 (normal) sent, target in +500 ms
+[server] cmd 11: divergence 0.047 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 13 (normal) sent, target in +500 ms
+[server] cmd 12: divergence 0.047 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 14 (normal) sent, target in +500 ms
+[server] cmd 13: divergence 0.047 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 15 (normal) sent, target in +500 ms
+[server] cmd 14: divergence 0.040 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 16 (normal) sent, target in +500 ms
+[server] cmd 15: divergence 0.040 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 17 (normal) sent, target in +500 ms
+[server] cmd 16: divergence 0.044 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 18 (normal) sent, target in +500 ms
+[server] cmd 17: divergence 0.043 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 19 (normal) sent, target in +500 ms
+[server] cmd 18: divergence 0.031 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 20 (normal) sent, target in +500 ms
+[server] cmd 19: divergence 0.031 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 21 (normal) sent, target in +500 ms
+[server] cmd 20: divergence 0.017 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 22 (normal) sent, target in +500 ms
+[server] cmd 21: divergence 0.018 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 23 (normal) sent, target in +500 ms
+[server] cmd 22: divergence 0.018 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 24 (normal) sent, target in +500 ms
+[server] cmd 23: divergence 0.018 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 25 (normal) sent, target in +500 ms
+[server] cmd 24: divergence 0.019 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 26 (normal) sent, target in +500 ms
+[server] cmd 25: divergence 0.019 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 27 (normal) sent, target in +500 ms
+[server] cmd 26: divergence 0.026 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 28 (normal) sent, target in +500 ms
+[server] cmd 27: divergence 0.026 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 29 (normal) sent, target in +500 ms
+[server] cmd 28: divergence 0.026 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 30 (normal) sent, target in +500 ms
+[server] cmd 29: divergence 0.026 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 31 (normal) sent, target in +500 ms
+[server] cmd 30: divergence 0.026 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 32 (normal) sent, target in +500 ms
+[server] cmd 31: divergence 0.026 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 33 (normal) sent, target in +500 ms
+[server] cmd 32: divergence 0.026 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 34 (normal) sent, target in +500 ms
+[server] cmd 33: divergence 0.026 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 35 (normal) sent, target in +500 ms
+[server] cmd 34: divergence 0.025 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 36 (normal) sent, target in +500 ms
+[server] cmd 35: divergence 0.025 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 37 (normal) sent, target in +500 ms
+[server] cmd 36: divergence 0.040 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 38 (normal) sent, target in +500 ms
+[server] cmd 37: divergence 0.040 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 39 (normal) sent, target in +500 ms
+[server] cmd 38: divergence 0.042 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 40 (normal) sent, target in +500 ms
+[server] cmd 39: divergence 0.042 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 41 (normal) sent, target in +500 ms
+[server] cmd 40: divergence 0.042 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 42 (normal) sent, target in +500 ms
+[server] cmd 41: divergence 0.042 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 43 (normal) sent, target in +500 ms
+[server] cmd 42: divergence 0.039 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 44 (normal) sent, target in +500 ms
+[server] cmd 43: divergence 0.039 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 45 (normal) sent, target in +500 ms
+[server] cmd 44: divergence 0.051 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 46 (normal) sent, target in +500 ms
+[server] cmd 45: divergence 0.051 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 47 (normal) sent, target in +500 ms
+[server] cmd 46: divergence 0.051 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 48 (normal) sent, target in +500 ms
+[server] cmd 47: divergence 0.051 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 49 (normal) sent, target in +500 ms
+[server] cmd 48: divergence 0.067 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 50 (normal) sent, target in +500 ms
+[server] cmd 49: divergence 0.067 ms, 4 executed, 0 dropped, 0 missing
+[server] EXECUTE_AT cmd 51 (late) sent, target in -500 ms
+[server] cmd 50: divergence 0.089 ms, 4 executed, 0 dropped, 0 missing
+[server] cmd 51 (late): 4 dropped, 0 executed, 0 missing
+[server] EXECUTE_AT cmd 52 (late) sent, target in -500 ms
+[server] cmd 52 (late): 4 dropped, 0 executed, 0 missing
+[server] summary written to results/symmetric_delay/20261207-224409_seed5/summary.csv
+[server] divergence over 50 commands: min 0.017 / median 0.040 / max 0.089 ms
