@@ -1,0 +1,85 @@
+name: phase2-experiments
+
+on:
+  push:
+    branches: [b/run-experiments]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y iproute2 tcpdump
+          pip install -r requirements-plots.txt
+
+      - name: Check netem
+        run: |
+          sudo modprobe sch_netem || sudo apt-get install -y "linux-modules-extra-$(uname -r)" && sudo modprobe sch_netem
+          sudo tc qdisc add dev lo root netem delay 1ms
+          sudo tc qdisc del dev lo root
+          echo NETEM-OK
+
+      - name: Unit tests and baseline
+        run: |
+          python -m unittest discover -s tests -v
+          bash scripts/run_baseline.sh
+
+      - name: Smoke test, all scenarios
+        run: |
+          bash scripts/run_experiments.sh --reps 1 --commands 5 --late-commands 1 --warmup-s 6 --out-dir logs/linux_smoke
+          sudo rm -rf logs/linux_smoke
+
+      - name: Official matrix
+        run: bash scripts/run_experiments.sh
+
+      - name: Estimator comparison (min mode)
+        run: bash scripts/run_experiments.sh --scenarios high_jitter --offset-mode min
+
+      - name: Aggregate and plot
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" results
+          python scripts/aggregate.py | tee results/aggregate_output.txt || true
+          python scripts/plot.py
+
+      - name: Trim pcaps if over 20 MB
+        run: |
+          total=$(find results -name capture.pcap -printf '%s\n' | awk '{s+=$1} END {print s+0}')
+          echo "pcap total: $total bytes"
+          if [ "$total" -gt 20000000 ]; then
+            find results -path '*_seed[345]/capture.pcap' -delete
+            echo "kept pcaps for seeds 1 and 2 only"
+          fi
+          du -sh results
+
+      - name: Commit results to b/official-results
+        run: |
+          git config user.name "Abdulrahman2194"
+          git config user.email "abdobaher345@gmail.com"
+          git checkout -B b/official-results
+          git update-index --chmod=+x scripts/run_baseline.sh
+          git add -f results scripts/run_baseline.sh
+          git commit -m "Add Phase 2 experiment results: 4 scenarios x 5 seeds, min-mode comparison, metrics and plots"
+          git push -f origin b/official-results
+
+      - name: Summary
+        if: always()
+        run: |
+          {
+            echo '## Phase 2 experiment results'
+            echo '```'
+            cat results/aggregate_output.txt 2>/dev/null || echo "aggregate did not run"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
