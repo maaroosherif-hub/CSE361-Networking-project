@@ -35,6 +35,8 @@ def parse_args():
     p.add_argument("--warmup-s", type=float, default=3.0)
     p.add_argument("--max-skew-ms", type=int, default=300, help="skews drawn from +-this")
     p.add_argument("--port", type=int, default=5005)
+    p.add_argument("--offset-mode", choices=["avg", "min"], default=None,
+                   help="pass --offset-mode to the clients (default: client default)")
     p.add_argument("--out-dir", default="logs")
     p.add_argument("--pcap", action="store_true", help="capture with tcpdump (Linux, needs root)")
     p.add_argument("--iface", default="lo", help="capture interface (lo = loopback)")
@@ -99,7 +101,8 @@ def main() -> int:
         for cid, skew in enumerate(skews, start=1):
             procs.append(subprocess.Popen(
                 [py, "-m", "cddap.client", "--id", str(cid), f"--skew-ms={skew}",
-                 "--port", str(args.port), "--run-id", run_id, "--log-dir", args.out_dir]))
+                 "--port", str(args.port), "--run-id", run_id, "--log-dir", args.out_dir]
+                + ([f"--offset-mode={args.offset_mode}"] if args.offset_mode else [])))
 
         # ---- 4. wait: the server exits after BYE, clients exit on BYE ----
         expected_s = (args.warmup_s + (args.commands + args.late_commands)
@@ -145,7 +148,7 @@ def report(run_dir: str, procs) -> int:
 
     normal = [r for r in rows if r["kind"] == "normal"]
     late = [r for r in rows if r["kind"] == "late"]
-    passed = sum(r["within_5ms"] == "True" for r in normal)
+    passed = sum(r["within_tolerance"] == "True" for r in normal)
     late_ok = all(r["executed"] == "0" and r["missing"] == "0" for r in late)
     exits = [p.returncode for p in procs]
 
