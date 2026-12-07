@@ -23,8 +23,10 @@ HELLO_RETRY_US = 500_000   # wait 500 ms for HELLO_ACK before resending
 HELLO_MAX_TRIES = 5        # give up after 5 HELLOs
 SYNC_TIMEOUT_US = 500_000  # a SYNC_RESP later than this counts as lost
 
-SYNC_WINDOW = 8              # keep the last 8 samples
-SYNC_BURST_GAP_US = 50_000   # initial burst: 8 rounds, 50 ms apart
+SYNC_WINDOW = 16             # keep the last 16 samples
+BEST_SAMPLES = 4             # "avg" mode: mean offset of the 4 lowest-RTT samples
+OFFSET_MODES = ("avg", "min")
+SYNC_BURST_GAP_US = 50_000   # initial burst: fill the window, 50 ms apart
 SYNC_PERIOD_US = 1_000_000   # after that: one round every 1 s while the link is calm...
 SYNC_FAST_PERIOD_US = 250_000    # ...or every 250 ms while RTT is jumpy
 RTT_JITTER_THRESHOLD_US = 2_000  # window RTT spread above this = "jumpy"
@@ -37,20 +39,39 @@ MAX_WAIT_S = 0.05        # never block longer than this, so timers are checked o
 
 
 class OffsetFilter:
-    """Original mechanism #1: min-RTT-filtered offset.
+    """Original mechanism #1: rolling min-RTT average offset.
 
-    Keeps the last SYNC_WINDOW (rtt, offset) samples and trusts the one with the
-    lowest RTT. Why: the offset formula assumes the path takes equally long in
+    Keeps the last SYNC_WINDOW (rtt, offset) samples. In "avg" mode (default)
+    the offset is the mean of the offsets of the BEST_SAMPLES lowest-RTT
+    samples in the window (fewer if the window holds fewer). In "min" mode
+    (the Phase 1 filter, kept for comparison) it is the single lowest-RTT one.
+
+    Why low RTT: the offset formula assumes the path takes equally long in
     both directions. Extra delay almost always lands on ONE direction (a queue,
     a scheduler pause), and it shifts the offset by half that delay. A low RTT
     means there was little extra delay on either leg, so little room for error.
+    Why average: a single sample still carries some residual noise; averaging
+    the few best ones cuts it while high-RTT outliers stay excluded.
     """
 
-    def __init__(self, size=SYNC_WINDOW):
+    def __init__(self, size=SYNC_WINDOW, mode="avg", best_n=BEST_SAMPLES):
+        if mode not in OFFSET_MODES:
+            raise ValueError(f"offset mode must be one of {OFFSET_MODES}, got {mode!r}")
         self.samples = deque(maxlen=size)   # oldest drops out automatically
+        self.mode = mode
+        self.best_n = best_n
 
     def add(self, rtt_us, offset_us):
         self.samples.append((rtt_us, offset_us))
+
+    def offset(self):
+        """Filtered offset in integer us, or None if there are no samples."""
+        if not self.samples:
+            return None
+        if self.mode == "min":
+            return self.best()[1]
+        best = sorted(self.samples, key=lambda s: s[0])[:self.best_n]
+        return round(sum(s[1] for s in best) / len(best))
 
     def best(self):
         """(rtt_us, offset_us) of the lowest-RTT sample, or None if empty."""
@@ -79,6 +100,9 @@ def parse_args():
     parser.add_argument("--run-id", type=str, required=True,
                         help="run folder name, logs go to <log-dir>/<run-id>/")
     parser.add_argument("--log-dir", type=str, default="logs")
+    parser.add_argument("--offset-mode", choices=OFFSET_MODES, default="avg",
+                        help="avg: mean of the 4 lowest-RTT samples (default); "
+                             "min: single lowest-RTT sample (Phase 1 filter)")
     return parser.parse_args()
 
 
@@ -177,7 +201,7 @@ class Client:
         self.server_addr = server_addr
         self.seq = seq
         self.clock = local_clock_us
-        self.filt = OffsetFilter()
+        self.filt = OffsetFilter(mode=args.offset_mode)
 
         self.sync_t1 = None              # t1 of the outstanding SYNC_REQ, if any
         self.sync_deadline = 0
@@ -200,8 +224,7 @@ class Client:
         return "READY" if self.filt.full() else "SYNCING"
 
     def offset_us(self):
-        best = self.filt.best()
-        return best[1] if best else None
+        return self.filt.offset()
 
     # ---------- sync ----------
     def start_sync(self):
@@ -226,12 +249,14 @@ class Client:
 
         was_full = self.filt.full()
         self.filt.add(rtt_us, offset_us)
-        best_rtt, best_off = self.filt.best()
+        best_rtt, _ = self.filt.best()
+        filtered = self.filt.offset()
         self.log.log("SYNC", "OFFSET", msg.seq, self.id, self.server_addr, 0,
-                     f"rtt={rtt_us} offset={offset_us} best_offset={best_off} best_rtt={best_rtt}")
+                     f"rtt={rtt_us} offset={offset_us} filtered_offset={filtered} "
+                     f"best_rtt={best_rtt} mode={self.filt.mode}")
         if self.filt.full() and not was_full:
-            print(f"[client {self.id}] READY, offset = {best_off / 1000:+.3f} ms "
-                  f"(min RTT {best_rtt} us)")
+            print(f"[client {self.id}] READY, offset = {filtered / 1000:+.3f} ms "
+                  f"({self.filt.mode} mode, min RTT {best_rtt} us)")
 
     def schedule_next_sync(self, now):
         """Original mechanism #2: adaptive sync rate.
