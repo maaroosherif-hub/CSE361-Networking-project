@@ -393,6 +393,6 @@ Plots: [`results/plots/`](results/plots/). Full numbers:
 - [x] All four scenarios × 5 seeds × 50 commands (+2 late) run on Linux and pass (B4)
 - [x] `results/` with logs, `summary.csv`, sync CSVs, pcaps, `netem_commands.md`, metrics and plots
 - [x] Mini-RFC v2 with §4–7, draft §8–9 and pcap appendix; Wireshark dissector (A3)
-- [ ] Mini-RFC pcap excerpts and variance text updated from the official Linux runs (A4)
+- [x] Mini-RFC pcap excerpts and variance text updated from the official Linux runs (A4)
 - [x] `README.txt` and `README.md` updated for Phase 2 (C6)
 - [x] 56 unit tests pass
