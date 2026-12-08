@@ -17,10 +17,12 @@ the command when its offset-corrected clock reaches the target.
 | high jitter | `delay 40ms 20ms` | divergence ≤ **25 ms** |
 | bursty loss | `loss 5% 10%` | **no client ever executes after the deadline**; late packets are dropped and logged |
 
-> **Status:** Phase 2 complete. All four scenarios pass, with 5 runs each
-> (see [Results](#phase-2-results)). Full specification:
-> [`docs/mini_rfc_v2.pdf`](docs/mini_rfc_v2.pdf). Submission README with run
-> instructions: [`README.txt`](README.txt).
+> **Status:** Phase 3 (Final) complete. All four scenarios pass across 5 seeded
+> Linux runs each (see [Results](#phase-2-results)).
+> - **Final Mini-RFC (6 pages):** [`docs/mini_rfc_final.pdf`](docs/mini_rfc_final.pdf)
+> - **Technical Report (6 pages):** [`docs/technical_report.pdf`](docs/technical_report.pdf)
+> - **Presentation Slides (9 slides):** [`docs/presentation_slides.pdf`](docs/presentation_slides.pdf)
+> - **Submission README & run instructions:** [`README.txt`](README.txt)
 
 ---
 
@@ -28,7 +30,7 @@ the command when its offset-corrected clock reaches the target.
 
 | Member | ID | Role | Owns | GitHub |
 |---|---|---|---|---|
-| Hamzah Elleithy | 24p0379 | A: Protocol & documents | `protocol.py`, protocol tests, Mini-RFC, `cddap.lua` | `hamzahe06` |
+| Hamzah Elleithy | 24p0379 | A: Protocol & documents | `protocol.py`, protocol tests, Mini-RFC, technical report, slides, `cddap.lua` | `hamzahe06` |
 | Abdulrahman Baher | 24p0263 | B: Server & automation | `server.py`, `logger.py`, `scripts/`, `results/` | `Abdulrahman2194` |
 | Omar Sherif Abdelhalim | 24p0255 | C: Client & delivery | `client.py`, client tests, `README.txt`, `README.md`, demo video | `maaroosherif-hub` |
 
@@ -130,11 +132,14 @@ scripts/
   aggregate.py             metrics_per_run.csv + metrics_summary.csv      (B)
   plot.py                  the 5 plots in results/plots/                  (B)
 docs/
-  mini_rfc_v2.pdf    Mini-RFC v2, sections 1–9 + pcap appendix            (A)
-  mini_rfc_v1.pdf    Phase 1 version, kept for history                    (A)
-  proposal.pdf
-  cddap.lua          Wireshark dissector for CDDAP                         (A)
-results/             official Phase 2 runs, metrics and plots              (B)
+  mini_rfc_final.pdf       Final Mini-RFC, sections 1–9 + appendices (6 pages)  (A)
+  technical_report.pdf     Final technical report with embedded plots (6 pages) (A)
+  presentation_slides.pdf  Presentation slide deck (9 slides)                   (A)
+  mini_rfc_v2.pdf          Phase 2 Mini-RFC, kept for history                   (A)
+  mini_rfc_v1.pdf          Phase 1 Mini-RFC, kept for history                   (A)
+  proposal.pdf             Phase 1 proposal                                     (A)
+  cddap.lua                Wireshark dissector for CDDAP                        (A)
+results/                   official Linux runs, pcaps, pcap_excerpts.md, plots  (B)
 .github/workflows/experiments.yml   runs the matrix on a Linux VM          (B)
 logs/                local test runs (not committed)
 ```
@@ -313,7 +318,7 @@ is within tolerance.
 
 ```
 results/
-  netem_commands.md
+  netem_commands.md   pcap_excerpts.md
   baseline/<YYYYmmdd-HHMMSS>_seed1 … _seed5/
       server.csv  client1.csv … client4.csv  client1_sync.csv … client4_sync.csv
       summary.csv  run_info.txt  console.txt  capture.pcap
@@ -396,3 +401,11 @@ Plots: [`results/plots/`](results/plots/). Full numbers:
 - [x] Mini-RFC pcap excerpts and variance text updated from the official Linux runs (A4)
 - [x] `README.txt` and `README.md` updated for Phase 2 (C6)
 - [x] 56 unit tests pass
+
+## Phase 3 checklist
+
+- [x] Final Mini-RFC (`docs/mini_rfc_final.pdf`, 6 pages — within 5–8 page limit)
+- [x] Technical report (`docs/technical_report.pdf`, 6 pages — within 6–8 page limit, all 5 plots embedded)
+- [x] Presentation slides (`docs/presentation_slides.pdf`, 9 slides — within 8–10 slide limit)
+- [x] Clean code, reproducible experiment & plotting scripts, Wireshark dissector, 56 unit tests passing
+- [x] `README.txt` and `README.md` updated for Phase 3 (video link placed only inside `README.txt`)

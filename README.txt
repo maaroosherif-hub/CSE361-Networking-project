@@ -1,12 +1,12 @@
 CDDAP - Coordinated Deadline-Driven Action Protocol
-CSE361 Computer Networks, Fall 2026 - Project 3 - Phase 2 submission
+CSE361 Computer Networks, Fall 2026 - Project 3 - Phase 3 (Final) submission
 
 Team:
   Member A - Hamzah Elleithy   (24p0379)  - GitHub: hamzahe06         - protocol & documents
   Member B - Abdulrahman Baher (24p0263) - GitHub: Abdulrahman2194   - server & automation
   Member C - Omar Sherif Abdelhalim (24p0255) - GitHub: maaroosherif-hub - client & delivery
 
-DEMO VIDEO (5 min): https://drive.google.com/file/d/1vzWTWWimIrokijoPoINPeAAi1F8f8ce-/view?usp=drive_link
+DEMO VIDEO (<=10 min): https://drive.google.com/file/d/1vzWTWWimIrokijoPoINPeAAi1F8f8ce-/view?usp=drive_link
 
 
 1. WHAT THIS IS
@@ -15,8 +15,13 @@ A UDP protocol in which one server (the master clock) tells 4 clients to run an
 action at the same absolute time. Each client measures its clock offset and the
 round-trip time with a 4-timestamp exchange (t1-t4), converts each EXECUTE_AT
 deadline to its own clock, and executes it. Commands that arrive after their
-deadline are dropped and reported. Full specification: docs/mini_rfc_v2.pdf
-(docs/mini_rfc_v1.pdf is the Phase 1 version, kept for history).
+deadline are dropped and reported.
+
+Final Phase 3 documents:
+  - Final Mini-RFC (6 pages):        docs/mini_rfc_final.pdf
+  - Technical Report (6 pages):      docs/technical_report.pdf
+  - Presentation Slides (9 slides):  docs/presentation_slides.pdf
+  (docs/mini_rfc_v1.pdf and docs/mini_rfc_v2.pdf are kept for Phase 1/2 history.)
 
 What is new in Phase 2:
   - Protocol v2: 18-byte header; Action_Cmd moved into the header and echoed
@@ -210,9 +215,13 @@ codes (test_client_behaviour.py).
   scripts/run_experiments.py / .sh   full scenario x seed matrix
   scripts/aggregate.py               metrics_per_run.csv, metrics_summary.csv
   scripts/plot.py                    the 5 plots in results/plots/
-  docs/                mini_rfc_v2.pdf (sections 1-9 + pcap appendix),
-                       mini_rfc_v1.pdf, proposal.pdf, cddap.lua (Wireshark)
-  results/             official Phase 2 runs, metrics and plots (section 10)
+  docs/                mini_rfc_final.pdf (final RFC, 6 pages),
+                       technical_report.pdf (6 pages),
+                       presentation_slides.pdf (9 slides),
+                       mini_rfc_v2.pdf, mini_rfc_v1.pdf, proposal.pdf,
+                       cddap.lua (Wireshark dissector)
+  results/             official Linux runs, pcaps, pcap_excerpts.md, metrics
+                       and plots (section 10)
   .github/workflows/experiments.yml  runs the full matrix on an Ubuntu VM
 
 
